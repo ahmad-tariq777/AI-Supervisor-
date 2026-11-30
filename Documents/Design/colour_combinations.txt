@@ -1,0 +1,96 @@
+1. Primary brand colours
+
+Graphite
+
+#101B24
+
+Deep Teal
+
+#147D75
+
+Warm Ivory
+
+#F3F1EA
+
+Slate
+
+#263744
+
+Champagne
+
+#D5B77A
+
+Mist
+
+#DCE7E4
+
+
+2. General UI colours
+Purpose	Colour	HEX
+Main background	Off White	#F7F8F6
+Card background	White	#FFFFFF
+Primary text	Dark Graphite	#17242D
+Secondary text	Muted Grey	#71808A
+Borders	Soft Grey	#E4E9E7
+Input background	Light Ivory	#F3F1EA
+Hover background	Mist	#DCE7E4
+Disabled	Pale Grey	#CBD2D5
+
+3. Complete status colours
+Status	HEX
+Not Started	#87939D
+Pending	#D49A42
+In Progress	#147D75
+Under Review	#4B78A8
+Approved	#27866D
+Completed	#208568
+Rejected	#C85C5C
+Blocked	#A94442
+On Hold	#647785
+Overdue	#C76B35
+Cancelled	#68737D
+Revision Required	#8064A2
+Submitted	#3986B8
+
+4. Notification colours
+Purpose	HEX
+Information	#3986B8
+Success	#27866D
+Warning	#D49A42
+Error	#C85C5C
+Critical Alert	#B94141
+AI Suggestion	#147D75
+Reminder	#D49A42
+
+5. Dark mode palette
+Purpose	HEX
+Main background	#101B24
+Sidebar	#0C151D
+Cards	#172733
+Elevated cards	#263744
+Primary text	#F3F1EA
+Secondary text	#A8B5BB
+Borders	#344650
+Primary button	#147D75
+
+6. Charts and data visualization
+Data category	HEX
+Primary	#147D75
+Secondary	#4B78A8
+Tertiary	#D5B77A
+Success	#27866D
+Warning	#D49A42
+Danger	#C85C5C
+Neutral	#87939D
+
+7. Typography
+Usage	Font	Style
+Main headings	Sora	Bold / SemiBold
+Body and UI	Inter	Regular / Medium
+Technical data	IBM Plex Mono	Regular / Medium
+Numbers and metrics	Inter	SemiBold
+8. Recommended colour usage
+- 60% — White, Ivory and light backgrounds.
+- 25% — Graphite and Slate.
+- 10% — Teal and Mist.
+- 5% — Champagne and status accents.
