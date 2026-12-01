@@ -64,19 +64,19 @@ S4-12,4,"the backend can start an AI job, the Python service runs it on Ollama, 
 S4-13,4,"the backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated.",Module 0,GET /ai-jobs/:id,BE,1,Must,Done
 S4-14,4,"the backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated.",Module 0,"usePolling, useAiJob, JobProgress",FE,3,Must,Done
 S4-15,4,"the backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated.",Module 0,"Tests: gateway, envelope, health",BE,3,Should,Done
-S5-01,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,Users list and activate/deactivate endpoints,BE,3,Must,Todo
-S5-02,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,Role change and Sub Admin promote/demote with history,BE,3,Must,Todo
-S5-03,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,aiConfiguration.model.js and AI config endpoints,BE,3,Must,Todo
-S5-04,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,systemSettings.model.js and settings endpoints (supervisorApprovalRequired),BE,2,Must,Todo
-S5-05,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"health.service.js (database, backend, AI service)",BE,2,Should,Todo
-S5-06,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,stats.service.js (usage and completion statistics),BE,3,Should,Todo
-S5-07,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"Oversight, audit log and AI log endpoints",BE,3,Should,Todo
-S5-08,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,UserManagementPage and SubAdminManagementPage,FE,4,Must,Todo
-S5-09,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,AiConfigPage and AiStatusPage,FE,3,Must,Todo
-S5-10,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,SystemSettingsPage and LogsHealthPage,FE,3,Should,Todo
-S5-11,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,AuditLogPage and RoleChangeHistoryPage,FE,3,Should,Todo
-S5-12,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"OversightPage, ProjectAdminPage, StatisticsPage",FE,4,Should,Todo
-S5-13,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"Supervisor, Sub Admin and Super Admin dashboards",FE,3,Must,Todo
+S5-01,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,Users list and activate/deactivate endpoints,BE,3,Must,Done
+S5-02,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,Role change and Sub Admin promote/demote with history,BE,3,Must,Done
+S5-03,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,aiConfiguration.model.js and AI config endpoints,BE,3,Must,Done
+S5-04,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,systemSettings.model.js and settings endpoints (supervisorApprovalRequired),BE,2,Must,Done
+S5-05,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"health.service.js (database, backend, AI service)",BE,2,Should,Done
+S5-06,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,stats.service.js (usage and completion statistics),BE,3,Should,Done
+S5-07,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"Oversight, audit log and AI log endpoints",BE,3,Should,Done
+S5-08,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,UserManagementPage and SubAdminManagementPage,FE,4,Must,Done
+S5-09,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,AiConfigPage and AiStatusPage,FE,3,Must,Done
+S5-10,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,SystemSettingsPage and LogsHealthPage,FE,3,Should,Done
+S5-11,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,AuditLogPage and RoleChangeHistoryPage,FE,3,Should,Done
+S5-12,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"OversightPage, ProjectAdminPage, StatisticsPage",FE,4,Should,Done
+S5-13,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"Supervisor, Sub Admin and Super Admin dashboards",FE,3,Must,Done
 S6-01,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,discoveryProfiles model,BE,2,Must,Todo
 S6-02,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Start-project choice: need ideas or have an idea,BE,3,Must,Todo
 S6-03,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,L1 discovery conversation prompt and output schema,AI,4,Must,Todo

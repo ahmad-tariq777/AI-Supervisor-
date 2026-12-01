@@ -1,4 +1,5 @@
-import { AUDIT_OUTCOME } from '../../shared/constants/auditActions.js';
+import { AUDIT_ACTION, AUDIT_OUTCOME } from '../../shared/constants/auditActions.js';
+import { skipFor } from '../../shared/utils/pagination.js';
 import { logger as defaultLogger } from '../../shared/utils/logger.js';
 import { AuditLog } from './auditLog.model.js';
 
@@ -73,30 +74,60 @@ export function createAuditService({ auditModel, log = defaultLogger }) {
     }
   }
 
-  async function list({ actorId, action, outcome, projectId, from, to, page = 1, limit = 50 } = {}) {
-    const filter = {
+  function buildFilter({
+    actorId,
+    actorRole,
+    action,
+    outcome,
+    targetType,
+    targetId,
+    projectId,
+    category,
+    from,
+    to
+  }) {
+    return {
       ...(actorId ? { actorId } : {}),
+      ...(actorRole ? { actorRole } : {}),
       ...(action ? { action } : {}),
       ...(outcome ? { outcome } : {}),
+      ...(targetType ? { targetType } : {}),
+      ...(targetId ? { targetId } : {}),
       ...(projectId ? { projectId } : {}),
+      ...(category ? { 'metadata.category': category } : {}),
       ...(from || to
         ? { createdAt: { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) } }
         : {})
     };
+  }
 
+  async function page(filter, { page: pageNumber, limit }) {
     const [entries, total] = await Promise.all([
       auditModel
         .find(filter)
         .sort({ createdAt: -1, _id: -1 })
-        .skip((page - 1) * limit)
+        .skip(skipFor(pageNumber, limit))
         .limit(limit),
       auditModel.countDocuments(filter)
     ]);
-
-    return { entries: entries.map(publicAuditEntry), page, limit, total };
+    return { entries, total };
   }
 
-  return { record, recordSafely, list };
+  async function list({ page: pageNumber = 1, limit = 50, ...filters } = {}) {
+    const { entries, total } = await page(buildFilter(filters), { page: pageNumber, limit });
+    return { entries: entries.map(publicAuditEntry), page: pageNumber, limit, total };
+  }
+
+  async function listRoleChanges({ page: pageNumber = 1, limit = 50, ...filters } = {}) {
+    const filter = {
+      ...buildFilter({ ...filters, outcome: AUDIT_OUTCOME.SUCCESS }),
+      action: AUDIT_ACTION.USER_ROLE_CHANGE
+    };
+    const { entries, total } = await page(filter, { page: pageNumber, limit });
+    return { changes: entries.map(publicRoleChange), page: pageNumber, limit, total };
+  }
+
+  return { record, recordSafely, list, listRoleChanges };
 }
 
 export function publicAuditEntry(entry) {
@@ -113,6 +144,22 @@ export function publicAuditEntry(entry) {
     requestId: entry.requestId ?? null,
     ipAddress: entry.ipAddress ?? null,
     metadata: entry.metadata ?? {},
+    createdAt: entry.createdAt
+  };
+}
+
+export function publicRoleChange(entry) {
+  const metadata = entry.metadata ?? {};
+  return {
+    id: String(entry.id ?? entry._id),
+    category: metadata.category ?? null,
+    actorId: idOrNull(entry.actorId),
+    actorRole: entry.actorRole ?? null,
+    targetId: entry.targetId ?? null,
+    previousRole: metadata.before?.role ?? null,
+    newRole: metadata.after?.role ?? null,
+    reason: metadata.reason ?? null,
+    requestId: entry.requestId ?? null,
     createdAt: entry.createdAt
   };
 }

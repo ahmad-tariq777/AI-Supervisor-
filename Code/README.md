@@ -4,7 +4,7 @@ An AI-powered platform that guides student teams from project idea discovery, th
 
 ## Project status
 
-Sprints 0 to 4 are complete. Sprint 4 delivered the AI service core and the AI gateway: the backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated.
+Sprints 0 to 5 are complete. Sprint 5 delivered the administration consoles: the Super Admin can manage users, Sub Admins, the audit trail and platform oversight, and the Sub Admin can manage AI settings, platform settings and view system status. Sprint 6 (Idea discovery: conversation) is next.
 
 | Sprint | Goal | Tasks | Hours | Status |
 | --- | --- | --- | --- | --- |
@@ -13,8 +13,9 @@ Sprints 0 to 4 are complete. Sprint 4 delivered the AI service core and the AI g
 | 2 | Users have profiles and can create and open projects with correct access | 14 | 40 | Done |
 | 3 | In-app notifications work and sensitive actions are logged | 9 | 22 | Done |
 | 4 | The backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated | 15 | 36 | Done |
+| 5 | Super Admin and Sub Admin can manage users, AI settings and view system status | 13 | 39 | Done |
 
-Done so far: 65 of 214 tasks (157 of 620 estimated hours). Per-task status is in [docs/backlog.csv](docs/backlog.csv).
+Done so far: 78 of 214 tasks (196 of 620 estimated hours). Per-task status is in [docs/backlog.csv](docs/backlog.csv).
 
 The platform is three applications in one repository:
 
@@ -115,7 +116,7 @@ All notification endpoints need `Authorization: Bearer <accessToken>` and are li
 
 - Other modules create notifications through `notificationsService.create({ userId, type, title, message, projectId, link })` in `src/modules/notifications/notifications.service.js`. `link` must be a path inside the app. Allowed types are in `src/shared/constants/notificationTypes.js`.
 - To see the bell working before later sprints create real notifications: `npm run notify:test -- user@example.com "Hello"` from `backend/`.
-- The audit log (`auditLogs`) is append-only: the model rejects updates and deletes. `auditLogger({ action, targetType, resolve })` in `src/middleware/auditLogger.js` records the actor, outcome, request ID and IP after the response is sent. Controllers add context with `setAuditContext(res, { actor, targetId, projectId, metadata })`. Passwords, tokens and secrets are redacted from metadata. Audited so far: register, login, password change, profile update, project creation. Rejected requests that fail validation before the controller are not audited.
+- The audit log (`auditLogs`) is append-only: the model rejects updates and deletes. `auditLogger({ action, targetType, resolve })` in `src/middleware/auditLogger.js` records the actor, outcome, request ID and IP after the response is sent. Controllers add context with `setAuditContext(res, { actor, targetId, projectId, metadata })`. Passwords, tokens and secrets are redacted from metadata. Audited so far: register, login, password change, profile update, project creation, account activation and deactivation, role changes, AI configuration and system settings. Rejected requests that fail validation before the controller are not audited.
 - Middleware order in `src/app.js`: request ID, security headers and CORS, global rate limit, body parser, routes, not-found handler, error handler. Per route: `authenticate`, `authorizeRole`, `projectContext`, `validate`, `auditLogger`, controller.
 - Rate limits are in memory per server process. `RATE_LIMIT_MAX` per minute per IP applies to every route except the health checks; `RATE_LIMIT_AUTH_MAX` per 15 minutes per IP applies to register and login. `aiRateLimiter` and `verificationRateLimiter` are ready to attach to AI and verification routes in later sprints. Behind Nginx or another proxy, set `TRUST_PROXY=1` so the real client address is used.
 - Errors never include stack traces, database messages or details of server-side failures. Every error response carries the `requestId` that appears in the server logs.
@@ -184,6 +185,95 @@ const job = useAiJob({ onSucceeded: (result) => setIdeas(result.ideas) });
 ```
 
 `start(starter)` calls your function, reads the job ID from `{ job: { id } }`, and polls `GET /ai-jobs/:id` every 1.5 seconds, slowing to 5 seconds. Use `track(jobId)` to resume a job after a page reload. Polling pauses while the tab is hidden, rides out short connection problems, and stops on the first final state. `usePolling()` is the generic hook underneath.
+
+### Administration (Sprint 5, backend)
+
+All endpoints need `Authorization: Bearer <accessToken>`. Roles are checked on the server for every request.
+
+**User management** (Super Admin only; a Sub Admin gets 403 on all of these):
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v1/users` | List users. Query: `search` (name or email), `role`, `isActive` (`true` or `false`), `page`, `limit` (max 100). Newest first. |
+| `GET /api/v1/users/:id` | Open one user (no password hash or sessions). |
+| `PATCH /api/v1/users/:id/status` | Body `{ "isActive": false, "reason": "..." }`. Deactivating ends the account's refresh sessions, and its access token stops working on the next request. Repeating the current state changes nothing. |
+| `PATCH /api/v1/users/:id/role` | Body `{ "role": "supervisor", "reason": "..." }`. Assignable roles: `student`, `supervisor`, `sub_admin`. The change applies at the next request. |
+
+- Giving a user `sub_admin` is recorded as a **promotion**, taking `sub_admin` away as a **demotion**, and any other change as a **role_change**.
+- A Super Admin account cannot be deactivated or have its role changed, and nobody can change their own account here. `super_admin` can only be created with `npm run seed:super-admin`.
+- If the account was changed by someone else between reading and saving, the request fails with 409 instead of overwriting.
+- `reason` is optional (3 to 500 characters) and is stored in the audit log.
+
+**AI configuration and system settings** (Sub Admin changes, Super Admin and Sub Admin view):
+
+| Endpoint | Roles | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/admin/ai-config` | SB, SA | Current Ollama address, model, model parameters, RAG settings and the on/off switch. Documented defaults are returned until the first save (`isDefault: true`). |
+| `PUT /api/v1/admin/ai-config` | SB | Send any subset of the fields; the rest keep their value. |
+| `GET /api/v1/admin/settings` | SB, SA | Platform settings. |
+| `PUT /api/v1/admin/settings` | SB | Send any subset: `supervisorApprovalRequired` (default `false`), `notifications.emailEnabled` (default `false`). |
+
+- AI configuration fields: `ollamaBaseUrl`, `modelName`, `isEnabled`, `parameters` (`numCtx` 512 to 8192, `temperatureStructured`, `temperatureConversation`, `keepAlive`, `maxConcurrentGenerations` 1 to 8) and `rag` (`enabled`, `embeddingModel`, `chunkSize` 200 to 2000, `chunkOverlapPercent` 0 to 50, `topK` 1 to 20, `minRelevanceScore` 0 to 1, `allowedDomains`, `deniedDomains`; at most 50 domains each, and a domain cannot be in both lists).
+- When the Ollama address, the model, or the on/off switch (turned on) changes, the backend asks Ollama (`GET /api/tags`) whether it answers and the model is installed before saving (WF-26). A failure is a 400 with a field error on `ollamaBaseUrl` or `modelName` and nothing is saved. Turning AI off never needs Ollama to answer. The address must be a plain `http(s)` server address with no credentials, path or query.
+- With `isEnabled: false`, `aiGatewayService.createJob()` refuses new jobs with `AI_SERVICE_UNAVAILABLE` (503) and the rest of the platform keeps working. Jobs already queued still run.
+- The values are stored and validated here. The Python service still reads its own `.env` for the model and context window; applying these values inside it needs an AI-service endpoint that the design does not define yet.
+- Every save writes an audit entry with `changedFields` and the `before` and `after` values of only the fields that changed. Saving identical values writes nothing.
+- Modules read the approval switch with `adminService.isSupervisorApprovalRequired()` (used by Sprint 16).
+
+**Status, statistics and logs** (SB, SA):
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v1/admin/health` | Backend (uptime, memory), database and AI service. Overall `status` is `down` when the database is down, `degraded` when the AI service is enabled but not healthy, otherwise `ok`. The AI service being down never takes the platform down (ARC-012). Always answers 200 so the monitoring page can draw it. |
+| `GET /api/v1/admin/ai-status` | AI service and Ollama state, configuration summary, queued and running jobs, usage in a window (`windowHours`, default 24, max 720: totals, failure rate, average and 95th percentile duration, per task type) and the 10 most recent errors. `?probe=true` also runs a short test generation. |
+| `GET /api/v1/admin/stats` | Users (total, active, students, by role, new), projects (active, completed, completion rate, by stage and mode), teams, AI jobs by status and AI interactions. Query: `windowDays` (default 30, max 365). Tasks and certificates join the statistics when their modules exist. |
+| `GET /api/v1/admin/logs` | AI interaction log (FR-AUD-003): model, parameters, prompt version, source IDs, ML versions, validation result and timings. Filters: `taskType`, `outcome`, `projectId`, `jobId`, `from`, `to`, `page`, `limit`. The model output is never returned, because it holds project content. |
+
+Statistics and the AI usage figures use up to the 2,000 most recent interactions in the window for timing and per-task counts (`sampleSize` and `sampleTruncated` say when it was capped); counts and failure rates are exact.
+
+**Oversight and audit** (read-only):
+
+| Endpoint | Roles | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/admin/audit` | SA | Audit trail with the actor's name. Filters: `actorId`, `actorRole` (use `sub_admin` to review Sub Admin actions), `action`, `outcome`, `targetType`, `targetId`, `projectId`, `from`, `to`, `page`, `limit` (max 100, default 50). |
+| `GET /api/v1/admin/role-changes` | SA | Promotion, demotion and role-change history: actor, target, previous and new role, reason, time. Filters: `category`, `targetId`, `actorId`, `from`, `to`. Only successful changes are listed. |
+| `GET /api/v1/admin/oversight/projects` | SB, SA | All projects with creator, supervisor and team size. Filters: `stage`, `mode`, `search` (title). |
+| `GET /api/v1/admin/oversight/projects/:id` | SB, SA | One project with its team leader and members. |
+| `GET /api/v1/admin/oversight/teams` | SB, SA | All teams with their project, leader and members. |
+
+- The oversight routes are a proposal under `/admin`: the design lists the screens but no endpoints for them (module 0 notes, point 4). They give the Sub Admin the project and team views of FR-ADM-008 and FR-ADM-009 and the Super Admin the read-only inspection of FR-ADM-006. Tasks, evidence, verification reports and certificates are added when those modules exist. Actions that change project or team records are not part of Sprint 5.
+- Oversight responses carry names and IDs only, never email addresses.
+
+| File | Purpose |
+| --- | --- |
+| `modules/admin/aiConfiguration.model.js`, `systemSettings.model.js` | `aiConfigurations` and `systemSettings`: one document each, found by `key: "default"`. |
+| `modules/admin/admin.service.js` | AI configuration, settings, audit and role-change reading, AI logs and oversight. |
+| `modules/admin/health.service.js` | Backend, database and AI-service checks, and the Ollama connection check. |
+| `modules/admin/stats.service.js` | Usage and completion statistics. |
+| `modules/admin/admin.validators.js` | Request schemas. Unknown fields and operator-style keys are rejected. |
+| `shared/utils/pagination.js` | `paginationFields()` for list queries and `escapeRegex()` for searches. |
+
+### Administration (Sprint 5, frontend)
+
+Pages live in `src/features/platform/admin/pages/` and call the endpoints above through `admin/api/adminApi.js`. The sidebar and the route guards show each role only its own pages.
+
+| Page | Route | Roles | What it does |
+| --- | --- | --- | --- |
+| Users | `/admin/users` | SA | Search by name or email, filter by role and status, activate or deactivate, change a role. Each action asks for an optional reason and a confirmation. The Super Admin account and your own account are protected. |
+| Sub Admins | `/admin/sub-admins` | SA | List Sub Admins, demote one to Student or Supervisor, promote a registered user, and see what a Sub Admin can and cannot do. Links open a user's audit activity and role history. |
+| Role changes | `/admin/role-changes` | SA | Promotion, demotion and role-change records, filtered by type and date. |
+| Audit log | `/admin/audit` | SA | Audit trail filtered by action, actor role, outcome and date. `?actorId=` shows one account's activity. Each row opens the recorded details. |
+| Oversight | `/admin/oversight` | SA | Read-only projects and teams, with a project detail panel. |
+| All projects | `/admin/projects` | SB | The same project list and detail panel for the Sub Admin. |
+| AI configuration | `/admin/ai-config` | SB edits, SA views | Ollama address, model, parameters and RAG settings. Only changed fields are sent, and server checks show next to the field. |
+| AI service status | `/admin/ai-status` | SB, SA | Service and Ollama state, queue, usage for a chosen period, recent errors. "Run test generation" sends `probe=true`. |
+| System settings | `/admin/settings` | SB edits, SA views | Supervisor approval and email notification switches. |
+| Logs and health | `/admin/logs-health` | SB, SA | Backend, database and AI service health, and the filterable AI interaction log. |
+| Statistics | `/admin/statistics` | SB, SA | User, project and AI usage figures with distributions. |
+
+Dashboards: the Supervisor dashboard (`/supervisor`) shows assigned projects and how many are in execution or waiting for completion review. The Sub Admin dashboard (`/sub-admin`) shows platform health, usage figures and links to the operations pages. The Super Admin dashboard (`/super-admin`) shows people and project figures, recent role changes, recent activity and links to the consoles.
+
+Shared pieces added: `ConfirmDialog` and `Pagination` in `src/shared/components/common/`, `useDebouncedValue()` in `src/shared/hooks/`, and number formatters in `src/shared/utils/format.js`. The Team administration page (`TeamAdminPage`) is not part of Sprint 5; the Oversight page already lists all teams read-only.
 
 ## AI service
 

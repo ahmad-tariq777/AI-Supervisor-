@@ -8,3 +8,11 @@ export function publicUser(user) {
     profile: { skills: [...(user.profile?.skills ?? [])] }
   };
 }
+
+export function adminUser(user) {
+  return {
+    ...publicUser(user),
+    createdAt: user.createdAt ?? null,
+    updatedAt: user.updatedAt ?? null
+  };
+}

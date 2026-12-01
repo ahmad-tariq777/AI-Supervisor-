@@ -54,6 +54,10 @@ export function createFakeAiJobModel() {
       return createQuery(jobs.filter((job) => matchFilter(job, filter)).map(clone));
     },
 
+    async countDocuments(filter = {}) {
+      return jobs.filter((job) => matchFilter(job, filter)).length;
+    },
+
     async findOneAndUpdate(filter, update) {
       const doc = jobs.find((job) => matchFilter(job, filter));
       if (!doc) return null;

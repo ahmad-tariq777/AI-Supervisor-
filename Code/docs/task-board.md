@@ -4,7 +4,7 @@ The full backlog from the Agile Task Plan is in [backlog.csv](backlog.csv): ever
 
 ## Progress
 
-Sprints 0 to 4 are complete. Sprint 4 (AI service core and AI gateway) has all 15 tasks Done in [backlog.csv](backlog.csv).
+Sprints 0 to 5 are complete. Sprint 5 (Administration) is done: its 7 backend tasks (S5-01 to S5-07) and its 6 frontend tasks (S5-08 to S5-13) are all Done in [backlog.csv](backlog.csv). Sprint 6 (Idea discovery: conversation) is next.
 
 | Sprint | Tasks | Hours | Status |
 | --- | --- | --- | --- |
@@ -13,9 +13,10 @@ Sprints 0 to 4 are complete. Sprint 4 (AI service core and AI gateway) has all 1
 | 2 | 14 | 40 | Done |
 | 3 | 9 | 22 | Done |
 | 4 | 15 | 36 | Done |
-| 5 to 17 | 149 | 463 | Todo |
+| 5 | 13 | 39 | Done |
+| 6 to 17 | 136 | 424 | Todo |
 
-Total: 65 of 214 tasks done (157 of 620 estimated hours).
+Total: 78 of 214 tasks done (196 of 620 estimated hours).
 
 ## Set up a GitHub Project
 

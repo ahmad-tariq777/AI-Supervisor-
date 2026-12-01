@@ -21,6 +21,10 @@ export function createFakeTeamModel() {
       return createQuery(teams.filter((team) => matchFilter(team, filter)));
     },
 
+    async countDocuments(filter = {}) {
+      return teams.filter((team) => matchFilter(team, filter)).length;
+    },
+
     async findOne(filter = {}) {
       return teams.find((team) => matchFilter(team, filter)) ?? null;
     }

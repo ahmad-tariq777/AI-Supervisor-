@@ -1,3 +1,5 @@
+import { createQuery, matchFilter } from './matchFilter.js';
+
 function applyUpdate(doc, update) {
   if (update.$push?.refreshSessions) {
     const { $each, $slice } = update.$push.refreshSessions;
@@ -35,13 +37,15 @@ export function createFakeUserModel() {
         throw Object.assign(new Error('duplicate key'), { code: 11000 });
       }
       sequence += 1;
-      const id = `user-${sequence}`;
+      const id = (0xc00000 + sequence).toString(16).padStart(24, '0');
       const doc = {
         _id: id,
         id,
         isActive: true,
         profile: { skills: [] },
         refreshSessions: [],
+        createdAt: new Date(Date.UTC(2026, 0, 1) + sequence * 1000),
+        updatedAt: new Date(Date.UTC(2026, 0, 1) + sequence * 1000),
         ...data
       };
       users.push(doc);
@@ -53,7 +57,14 @@ export function createFakeUserModel() {
       return { select: async () => doc };
     },
 
-    async findOneAndUpdate(filter, update) {
+    async findOneAndUpdate(filter, update, options = {}) {
+      if (filter['refreshSessions.tokenHash'] === undefined) {
+        const target = users.find((user) => matchFilter(user, filter));
+        if (!target) return null;
+        const previous = { ...target };
+        applyUpdate(target, update);
+        return options.new ? target : previous;
+      }
       const hash = filter['refreshSessions.tokenHash'];
       const doc = users.find(
         (user) =>
@@ -69,6 +80,14 @@ export function createFakeUserModel() {
     async updateOne(filter, update) {
       const doc = users.find((user) => user._id === filter._id);
       if (doc) applyUpdate(doc, update);
+    },
+
+    find(filter = {}) {
+      return createQuery(users.filter((user) => matchFilter(user, filter)));
+    },
+
+    async countDocuments(filter = {}) {
+      return users.filter((user) => matchFilter(user, filter)).length;
     },
 
     findById(id) {

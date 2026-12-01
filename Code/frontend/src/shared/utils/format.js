@@ -42,3 +42,37 @@ export function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
 }
+
+const numberFormatter = new Intl.NumberFormat();
+
+export function formatNumber(value) {
+  if (value === null || value === undefined || value === '') return '-';
+  const number = Number(value);
+  return Number.isFinite(number) ? numberFormatter.format(number) : '-';
+}
+
+export function formatPercent(value, digits = 1) {
+  if (value === null || value === undefined) return '-';
+  const number = Number(value);
+  return Number.isFinite(number) ? `${(number * 100).toFixed(digits)}%` : '-';
+}
+
+export function formatDuration(milliseconds) {
+  if (milliseconds === null || milliseconds === undefined) return '-';
+  const value = Number(milliseconds);
+  if (!Number.isFinite(value)) return '-';
+  if (value < 1000) return `${Math.round(value)} ms`;
+  if (value < 60 * 1000) return `${(value / 1000).toFixed(1)} s`;
+  return `${(value / (60 * 1000)).toFixed(1)} min`;
+}
+
+export function formatUptime(seconds) {
+  const total = Number(seconds);
+  if (!Number.isFinite(total) || total < 0) return '-';
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (days > 0) return `${days} d ${hours} h`;
+  if (hours > 0) return `${hours} h ${minutes} min`;
+  return `${minutes} min`;
+}

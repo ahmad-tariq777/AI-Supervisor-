@@ -11,6 +11,7 @@ import {
 } from '../../shared/constants/aiTasks.js';
 import { AI_JOB_ACTIVE_STATUS_VALUES, AI_JOB_STATUS } from '../../shared/constants/statuses.js';
 import { logger as defaultLogger } from '../../shared/utils/logger.js';
+import { adminService } from '../admin/admin.service.js';
 import { AiInteractionLog, INTERACTION_OUTCOME } from './aiInteractionLog.model.js';
 import { AiJob } from './aiJob.model.js';
 import { contextBuilder as defaultContextBuilder } from './contextBuilder.js';
@@ -88,6 +89,7 @@ export function createAiGatewayService({
   contextBuilder,
   aiClient,
   resultValidator,
+  isAiEnabled = async () => true,
   maxAttempts = 2,
   concurrency = 1,
   retryDelayMs = 3000,
@@ -177,6 +179,13 @@ export function createAiGatewayService({
     }
     if (!PROMPT_VERSION_PATTERN.test(promptVersion)) {
       throw new TypeError('Prompt version must look like v1');
+    }
+
+    if (!(await isAiEnabled())) {
+      throw new AppError(
+        ErrorCodes.AI_SERVICE_UNAVAILABLE,
+        'AI features are turned off by an administrator'
+      );
     }
 
     const built = await contextBuilder.build({ taskType, user, projectId, input });
@@ -451,6 +460,7 @@ export const aiGatewayService = createAiGatewayService({
   contextBuilder: defaultContextBuilder,
   aiClient: aiServiceClient,
   resultValidator: defaultResultValidator,
+  isAiEnabled: () => adminService.isAiEnabled(),
   maxAttempts: env.AI_JOB_MAX_ATTEMPTS,
   concurrency: env.AI_JOB_MAX_CONCURRENT,
   retryDelayMs: env.AI_JOB_RETRY_DELAY_MS

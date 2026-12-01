@@ -4,9 +4,16 @@ import { auditLogger } from '../../middleware/auditLogger.js';
 import { authorizeRole } from '../../middleware/authorizeRole.js';
 import { validate } from '../../middleware/validate.js';
 import { AUDIT_ACTION } from '../../shared/constants/auditActions.js';
-import { ROLE_VALUES } from '../../shared/constants/roles.js';
+import { ROLE_VALUES, ROLES } from '../../shared/constants/roles.js';
 import * as controller from './users.controller.js';
-import { changePasswordSchema, updateProfileSchema } from './users.validators.js';
+import {
+  changePasswordSchema,
+  listUsersQuerySchema,
+  updateProfileSchema,
+  updateUserRoleSchema,
+  updateUserStatusSchema,
+  userIdParamSchema
+} from './users.validators.js';
 
 const router = Router();
 
@@ -39,6 +46,42 @@ router.post(
     resolve: (req) => ({ targetId: req.user.id })
   }),
   controller.changeMyPassword
+);
+
+const superAdminOnly = authorizeRole(ROLES.SUPER_ADMIN);
+
+router.get('/', superAdminOnly, validate({ query: listUsersQuerySchema }), controller.listUsers);
+
+router.get('/:id', superAdminOnly, validate({ params: userIdParamSchema }), controller.getUser);
+
+router.patch(
+  '/:id/status',
+  superAdminOnly,
+  validate({ params: userIdParamSchema, body: updateUserStatusSchema }),
+  auditLogger({
+    action: AUDIT_ACTION.USER_STATUS_CHANGE,
+    targetType: 'user',
+    resolve: (req) => ({
+      targetId: req.params.id,
+      metadata: { category: 'account', requested: { isActive: req.body?.isActive } }
+    })
+  }),
+  controller.updateUserStatus
+);
+
+router.patch(
+  '/:id/role',
+  superAdminOnly,
+  validate({ params: userIdParamSchema, body: updateUserRoleSchema }),
+  auditLogger({
+    action: AUDIT_ACTION.USER_ROLE_CHANGE,
+    targetType: 'user',
+    resolve: (req) => ({
+      targetId: req.params.id,
+      metadata: { requested: { role: req.body?.role } }
+    })
+  }),
+  controller.updateUserRole
 );
 
 export default router;

@@ -6,6 +6,7 @@ import usersRouter from '../modules/users/users.routes.js';
 import projectsRouter from '../modules/projects/projects.routes.js';
 import notificationsRouter from '../modules/notifications/notifications.routes.js';
 import aiGatewayRouter from '../modules/aiGateway/aiGateway.routes.js';
+import adminRouter from '../modules/admin/admin.routes.js';
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.use('/users', usersRouter);
 router.use('/projects', projectsRouter);
 router.use('/notifications', notificationsRouter);
 router.use('/ai-jobs', aiGatewayRouter);
+router.use('/admin', adminRouter);
 
 router.get('/health/live', (req, res) => {
   res.json({ status: 'ok' });

@@ -8,11 +8,42 @@ function collect(doc, path) {
   return values.filter((value) => value !== undefined && value !== null);
 }
 
+const comparable = (value) => (value instanceof Date ? value.getTime() : value);
+
+function compare(a, b) {
+  const x = comparable(a);
+  const y = comparable(b);
+  if (x < y) return -1;
+  if (x > y) return 1;
+  return 0;
+}
+
+function matchesOperator(values, operator, operand) {
+  switch (operator) {
+    case '$in': {
+      const wanted = operand.map(String);
+      return values.some((value) => wanted.includes(String(value)));
+    }
+    case '$gte':
+      return values.some((value) => compare(value, operand) >= 0);
+    case '$lte':
+      return values.some((value) => compare(value, operand) <= 0);
+    case '$ne':
+      return values.every((value) => String(value) !== String(operand));
+    default:
+      throw new Error(`Unsupported operator ${operator}`);
+  }
+}
+
 function matchesCondition(values, condition) {
   if (condition === null) return values.length === 0;
-  if (condition !== null && typeof condition === 'object' && '$in' in condition) {
-    const wanted = condition.$in.map(String);
-    return values.some((value) => wanted.includes(String(value)));
+  if (condition instanceof RegExp) {
+    return values.some((value) => typeof value === 'string' && condition.test(value));
+  }
+  if (typeof condition === 'object' && !(condition instanceof Date)) {
+    return Object.entries(condition).every(([operator, operand]) =>
+      matchesOperator(values, operator, operand)
+    );
   }
   return values.some((value) => String(value) === String(condition));
 }

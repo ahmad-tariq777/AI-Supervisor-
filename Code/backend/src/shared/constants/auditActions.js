@@ -18,3 +18,16 @@ export const AUDIT_OUTCOME = Object.freeze({
 });
 
 export const AUDIT_OUTCOME_VALUES = Object.freeze(Object.values(AUDIT_OUTCOME));
+
+export const ROLE_CHANGE_CATEGORY = Object.freeze({
+  PROMOTION: 'promotion',
+  DEMOTION: 'demotion',
+  ROLE_CHANGE: 'role_change'
+});
+
+export const ROLE_CHANGE_CATEGORY_VALUES = Object.freeze(Object.values(ROLE_CHANGE_CATEGORY));
+
+export const AUDIT_CATEGORY = Object.freeze({
+  ACCOUNT: 'account',
+  CONFIGURATION: 'configuration'
+});
