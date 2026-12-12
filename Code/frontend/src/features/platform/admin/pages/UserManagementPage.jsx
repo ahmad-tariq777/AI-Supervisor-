@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiActivity, FiRepeat, FiUserCheck, FiUserX } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -145,25 +146,28 @@ export default function UserManagementPage() {
                     <td>
                       <div className="row-actions">
                         <Link
-                          className="btn btn-quiet btn-small"
+                          className="btn btn-ghost btn-sm"
                           to={`/admin/audit?actorId=${encodeURIComponent(row.id)}`}
                         >
+                          <FiActivity aria-hidden="true" />
                           Activity
                         </Link>
                         {manageable && (
                           <>
                             <button
-                              className="btn btn-secondary btn-small"
+                              className="btn btn-secondary btn-sm"
                               type="button"
                               onClick={() => setDialog({ type: 'role', user: row })}
                             >
+                              <FiRepeat aria-hidden="true" />
                               Change role
                             </button>
                             <button
-                              className="btn btn-secondary btn-small"
+                              className="btn btn-secondary btn-sm"
                               type="button"
                               onClick={() => setDialog({ type: 'status', user: row })}
                             >
+                              {row.isActive ? <FiUserX aria-hidden="true" /> : <FiUserCheck aria-hidden="true" />}
                               {row.isActive ? 'Deactivate' : 'Activate'}
                             </button>
                           </>

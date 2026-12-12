@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiPlus } from 'react-icons/fi';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -23,7 +24,8 @@ export default function StudentDashboard() {
     <div className="page-stack">
       <div className="page-header">
         <h1>Welcome, {firstName}</h1>
-        <Link className="btn" to="/projects/new">
+        <Link className="btn btn-primary" to="/projects/new">
+          <FiPlus aria-hidden="true" />
           New project
         </Link>
       </div>

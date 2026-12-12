@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiLogIn } from 'react-icons/fi';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import { fieldErrorsFrom, messageForError } from '../../../../shared/api/errorMessages.js';
@@ -82,7 +83,8 @@ export default function LoginPage() {
           />
           <FieldError id="password-error" message={fieldErrors.password} />
         </div>
-        <button className="btn" type="submit" disabled={submitting}>
+        <button className="btn btn-primary" type="submit" disabled={submitting}>
+          <FiLogIn aria-hidden="true" />
           {submitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>

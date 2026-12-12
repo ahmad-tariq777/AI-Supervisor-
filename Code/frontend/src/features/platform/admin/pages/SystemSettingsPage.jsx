@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiRotateCcw, FiSave } from 'react-icons/fi';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -119,7 +120,8 @@ export default function SystemSettingsPage() {
           <div className="form-actions">
             {canEdit && (
               <>
-                <button className="btn" type="submit" disabled={saving}>
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  <FiSave aria-hidden="true" />
                   {saving ? 'Saving...' : 'Save settings'}
                 </button>
                 <button
@@ -132,6 +134,7 @@ export default function SystemSettingsPage() {
                   }}
                   disabled={saving}
                 >
+                  <FiRotateCcw aria-hidden="true" />
                   Discard changes
                 </button>
               </>

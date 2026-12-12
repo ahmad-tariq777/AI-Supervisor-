@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiCheckCircle, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -72,6 +73,7 @@ export default function NotificationsPage() {
           onClick={handleMarkAll}
           disabled={unreadCount === 0}
         >
+          <FiCheckCircle aria-hidden="true" />
           Mark all as read
         </button>
       </div>
@@ -123,6 +125,7 @@ export default function NotificationsPage() {
             onClick={() => setPage((current) => current - 1)}
             disabled={page <= 1 || loading}
           >
+            <FiChevronLeft aria-hidden="true" />
             Previous
           </button>
           <span className="muted">
@@ -135,6 +138,7 @@ export default function NotificationsPage() {
             disabled={page >= totalPages || loading}
           >
             Next
+            <FiChevronRight aria-hidden="true" />
           </button>
         </nav>
       )}

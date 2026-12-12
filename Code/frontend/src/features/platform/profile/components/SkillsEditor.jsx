@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiCheck, FiPlus, FiSave, FiX } from 'react-icons/fi';
 import { fieldErrorsFrom, messageForError } from '../../../../shared/api/errorMessages.js';
 import FieldError from '../../../../shared/components/common/FieldError.jsx';
 
@@ -107,7 +108,7 @@ export default function SkillsEditor({ skills, onSave }) {
                 aria-label={`Remove ${skill}`}
                 onClick={() => removeSkill(skill)}
               >
-                &times;
+                <FiX aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -130,6 +131,7 @@ export default function SkillsEditor({ skills, onSave }) {
             aria-describedby={error ? 'skill-error' : undefined}
           />
           <button className="btn btn-secondary" type="button" onClick={addFromInput}>
+            <FiPlus aria-hidden="true" />
             Add
           </button>
         </div>
@@ -138,15 +140,17 @@ export default function SkillsEditor({ skills, onSave }) {
 
       <div className="form-actions">
         <button
-          className="btn"
+          className="btn btn-primary"
           type="button"
           onClick={handleSave}
           disabled={saving || (!dirty && !input.trim())}
         >
+          <FiSave aria-hidden="true" />
           {saving ? 'Saving...' : 'Save skills'}
         </button>
         {saved && (
           <span className="success-text" role="status">
+            <FiCheck aria-hidden="true" />
             Skills saved
           </span>
         )}

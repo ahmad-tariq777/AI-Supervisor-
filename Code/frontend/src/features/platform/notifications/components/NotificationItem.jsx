@@ -1,4 +1,5 @@
 import { formatDateTime, formatRelativeTime } from '../../../../shared/utils/format.js';
+import { FiCheck } from 'react-icons/fi';
 import { labelForType } from '../constants.js';
 
 export default function NotificationItem({ notification, onSelect, onMarkRead }) {
@@ -27,10 +28,11 @@ export default function NotificationItem({ notification, onSelect, onMarkRead })
       </button>
       {onMarkRead && !read && (
         <button
-          className="btn btn-quiet notification-action"
+          className="btn btn-ghost notification-action"
           type="button"
           onClick={() => onMarkRead(id)}
         >
+          <FiCheck aria-hidden="true" />
           Mark as read
         </button>
       )}

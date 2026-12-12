@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiUsers } from 'react-icons/fi';
 import { useSearchParams } from 'react-router-dom';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -53,7 +54,8 @@ export default function RoleChangeHistoryPage() {
       {targetId && (
         <div className="notice-banner filter-banner" role="status">
           <span>Showing the records of {targetName ?? 'one account'} only.</span>
-          <button className="btn btn-secondary btn-small" type="button" onClick={clearTarget}>
+          <button className="btn btn-secondary btn-sm" type="button" onClick={clearTarget}>
+            <FiUsers aria-hidden="true" />
             Show everyone
           </button>
         </div>

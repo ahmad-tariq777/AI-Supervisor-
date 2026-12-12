@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiActivity } from 'react-icons/fi';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -32,6 +33,7 @@ export default function SubAdminDashboard() {
       <div className="page-header">
         <h1>Welcome, {firstName}</h1>
         <Link className="btn btn-secondary" to="/admin/logs-health">
+          <FiActivity aria-hidden="true" />
           Full health report
         </Link>
       </div>

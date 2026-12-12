@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiLock } from 'react-icons/fi';
 import { fieldErrorsFrom, messageForError } from '../../../../shared/api/errorMessages.js';
 import ErrorBanner from '../../../../shared/components/common/ErrorBanner.jsx';
 import FieldError from '../../../../shared/components/common/FieldError.jsx';
@@ -93,7 +94,8 @@ export default function ChangePasswordForm({ onChanged }) {
         {field('newPassword', 'New password', 'new-password')}
         <p className="hint">At least 8 characters, with a letter and a number.</p>
         {field('confirmPassword', 'Confirm new password', 'new-password')}
-        <button className="btn" type="submit" disabled={submitting}>
+        <button className="btn btn-primary" type="submit" disabled={submitting}>
+          <FiLock aria-hidden="true" />
           {submitting ? 'Changing...' : 'Change password'}
         </button>
       </form>

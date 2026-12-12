@@ -1,4 +1,5 @@
 import { messageForError } from '../../api/errorMessages.js';
+import { FiCheckCircle, FiRefreshCw } from 'react-icons/fi';
 import ErrorBanner from './ErrorBanner.jsx';
 
 function describe(status, job, label) {
@@ -37,6 +38,7 @@ export default function JobProgress({
         <ErrorBanner message={messageForError(error)} />
         {onRetry && (
           <button type="button" className="btn btn-secondary" onClick={onRetry}>
+            <FiRefreshCw aria-hidden="true" />
             Try again
           </button>
         )}
@@ -47,6 +49,7 @@ export default function JobProgress({
   if (status === 'succeeded') {
     return (
       <div className="job-progress job-progress-done" role="status">
+        <FiCheckCircle aria-hidden="true" />
         <p>The AI has finished.</p>
       </div>
     );

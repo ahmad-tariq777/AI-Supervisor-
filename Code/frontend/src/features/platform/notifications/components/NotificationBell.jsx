@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { FiArrowRight, FiBell, FiCheckCircle } from 'react-icons/fi';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
 import ErrorBanner from '../../../../shared/components/common/ErrorBanner.jsx';
@@ -6,27 +7,6 @@ import useNotifications from '../hooks/useNotifications.js';
 import NotificationItem from './NotificationItem.jsx';
 
 const MAX_BADGE = 99;
-
-function BellIcon() {
-  return (
-    <svg
-      className="notification-icon"
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" />
-      <path d="M10 19a2 2 0 0 0 4 0" />
-    </svg>
-  );
-}
 
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);
@@ -80,14 +60,14 @@ export default function NotificationBell() {
     <div className="notification-bell" ref={rootRef}>
       <button
         ref={toggleRef}
-        className="btn btn-quiet notification-toggle"
+        className="btn btn-ghost notification-toggle"
         type="button"
         aria-label={label}
         aria-expanded={open}
         aria-controls="notification-panel"
         onClick={() => setOpen((current) => !current)}
       >
-        <BellIcon />
+        <FiBell aria-hidden="true" />
         {unreadCount > 0 && (
           <span className="notification-badge" aria-hidden="true">
             {badge}
@@ -100,11 +80,12 @@ export default function NotificationBell() {
           <div className="notification-panel-header">
             <h2>Notifications</h2>
             <button
-              className="btn btn-quiet"
+              className="btn btn-ghost"
               type="button"
               onClick={markAllRead}
               disabled={unreadCount === 0}
             >
+              <FiCheckCircle aria-hidden="true" />
               Mark all as read
             </button>
           </div>
@@ -132,6 +113,7 @@ export default function NotificationBell() {
           <div className="notification-panel-footer">
             <Link to="/notifications" onClick={close}>
               View all notifications
+              <FiArrowRight aria-hidden="true" />
             </Link>
           </div>
         </div>

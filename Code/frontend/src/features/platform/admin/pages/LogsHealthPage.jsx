@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { FiChevronDown, FiChevronUp, FiRefreshCw } from 'react-icons/fi';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
 import EmptyState from '../../../../shared/components/common/EmptyState.jsx';
@@ -38,6 +39,7 @@ function HealthSection() {
             <p className="muted form-meta">Checked {formatDateTime(health.checkedAt)}</p>
           )}
           <button className="btn btn-secondary" type="button" onClick={reload} disabled={loading}>
+            <FiRefreshCw aria-hidden="true" />
             {loading ? 'Checking...' : 'Check again'}
           </button>
         </div>
@@ -234,11 +236,12 @@ function LogsSection() {
                       <td>{formatDuration(log.durationMs)}</td>
                       <td>
                         <button
-                          className="btn btn-quiet btn-small"
+                          className="btn btn-ghost btn-sm"
                           type="button"
                           aria-expanded={open}
                           onClick={() => setOpenId(open ? null : log.id)}
                         >
+                          {open ? <FiChevronUp aria-hidden="true" /> : <FiChevronDown aria-hidden="true" />}
                           {open ? 'Hide' : 'Details'}
                         </button>
                       </td>

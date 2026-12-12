@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiActivity, FiRotateCcw, FiSave } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -198,6 +199,7 @@ export default function AiConfigPage() {
       <div className="page-header">
         <h1>AI configuration</h1>
         <Link className="btn btn-secondary" to="/admin/ai-status">
+          <FiActivity aria-hidden="true" />
           AI service status
         </Link>
       </div>
@@ -316,7 +318,8 @@ export default function AiConfigPage() {
           <div className="form-actions">
             {canEdit && (
               <>
-                <button className="btn" type="submit" disabled={saving}>
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  <FiSave aria-hidden="true" />
                   {saving ? 'Saving...' : 'Save configuration'}
                 </button>
                 <button
@@ -325,6 +328,7 @@ export default function AiConfigPage() {
                   onClick={handleReset}
                   disabled={saving}
                 >
+                  <FiRotateCcw aria-hidden="true" />
                   Discard changes
                 </button>
               </>

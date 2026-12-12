@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiActivity, FiArrowDownCircle, FiArrowUpCircle, FiClock, FiRepeat } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import useDebouncedValue from '../../../../shared/hooks/useDebouncedValue.js';
@@ -52,6 +53,7 @@ export default function SubAdminManagementPage() {
       <div className="page-header">
         <h1>Sub Admins</h1>
         <Link className="btn btn-secondary" to="/admin/role-changes">
+          <FiRepeat aria-hidden="true" />
           Promotion and demotion records
         </Link>
       </div>
@@ -100,22 +102,25 @@ export default function SubAdminManagementPage() {
                     <td>
                       <div className="row-actions">
                         <Link
-                          className="btn btn-quiet btn-small"
+                          className="btn btn-ghost btn-sm"
                           to={`/admin/audit?actorId=${encodeURIComponent(row.id)}`}
                         >
+                          <FiActivity aria-hidden="true" />
                           Activity
                         </Link>
                         <Link
-                          className="btn btn-quiet btn-small"
+                          className="btn btn-ghost btn-sm"
                           to={`/admin/role-changes?targetId=${encodeURIComponent(row.id)}`}
                         >
+                          <FiClock aria-hidden="true" />
                           History
                         </Link>
                         <button
-                          className="btn btn-secondary btn-small"
+                          className="btn btn-secondary btn-sm"
                           type="button"
                           onClick={() => setDialog({ type: 'demote', user: row })}
                         >
+                          <FiArrowDownCircle aria-hidden="true" />
                           Demote
                         </button>
                       </div>
@@ -176,10 +181,11 @@ export default function SubAdminManagementPage() {
                 </span>
                 {row.isActive ? (
                   <button
-                    className="btn btn-secondary btn-small"
+                    className="btn btn-secondary btn-sm"
                     type="button"
                     onClick={() => setDialog({ type: 'promote', user: row })}
                   >
+                    <FiArrowUpCircle aria-hidden="true" />
                     Promote to Sub Admin
                   </button>
                 ) : (

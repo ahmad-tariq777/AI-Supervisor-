@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiCheck, FiSave } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -108,11 +109,13 @@ export default function ProfilePage() {
             <input id="role" type="text" value={ROLE_LABELS[profile.role] ?? profile.role} readOnly />
           </div>
           <div className="form-actions">
-            <button className="btn" type="submit" disabled={saving || fullName.trim() === profile.fullName}>
+            <button className="btn btn-primary" type="submit" disabled={saving || fullName.trim() === profile.fullName}>
+              <FiSave aria-hidden="true" />
               {saving ? 'Saving...' : 'Save changes'}
             </button>
             {saved && (
               <span className="success-text" role="status">
+                <FiCheck aria-hidden="true" />
                 Profile updated
               </span>
             )}

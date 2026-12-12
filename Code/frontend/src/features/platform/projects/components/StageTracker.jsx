@@ -1,4 +1,5 @@
 import { STAGES, STAGE_KEYS } from '../constants.js';
+import { FiCheck } from 'react-icons/fi';
 
 export function stageState(stage, index) {
   const currentIndex = STAGE_KEYS.indexOf(stage);
@@ -19,7 +20,7 @@ export default function StageTracker({ stage }) {
             aria-current={state === 'current' ? 'step' : undefined}
           >
             <span className="stage-marker" aria-hidden="true">
-              {state === 'done' ? '\u2713' : index + 1}
+              {state === 'done' ? <FiCheck /> : index + 1}
             </span>
             <span className="stage-label">{item.key}</span>
             <span className="visually-hidden">

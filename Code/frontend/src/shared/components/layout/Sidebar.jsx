@@ -14,20 +14,17 @@ export default function Sidebar({ open, onNavigate }) {
       <Brand onClick={onNavigate} />
       <nav aria-label="Main">
         <ul className="sidebar-list">
-          {items.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  isActive ? 'sidebar-link sidebar-link-active' : 'sidebar-link'
-                }
-                onClick={onNavigate}
-              >
-                {item.label}
-              </NavLink>
-            </li>
-          ))}
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <NavLink to={item.to} end={item.end} className="sidebar-link" onClick={onNavigate}>
+                  <Icon aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </aside>

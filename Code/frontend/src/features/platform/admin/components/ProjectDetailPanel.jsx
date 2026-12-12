@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiX } from 'react-icons/fi';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
 import ErrorBanner from '../../../../shared/components/common/ErrorBanner.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -21,7 +22,8 @@ export default function ProjectDetailPanel({ projectId, onClose }) {
     <section className="card detail-panel" aria-labelledby="project-detail-heading">
       <div className="page-header">
         <h2 id="project-detail-heading">{project ? project.title : 'Project details'}</h2>
-        <button className="btn btn-quiet" type="button" onClick={onClose}>
+        <button className="btn btn-ghost" type="button" onClick={onClose}>
+          <FiX aria-hidden="true" />
           Close
         </button>
       </div>

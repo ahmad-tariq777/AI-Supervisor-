@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiPlus, FiX } from 'react-icons/fi';
 import { Link, useNavigate } from 'react-router-dom';
 import { fieldErrorsFrom, messageForError } from '../../../../shared/api/errorMessages.js';
 import ErrorBanner from '../../../../shared/components/common/ErrorBanner.jsx';
@@ -152,10 +153,12 @@ export default function CreateProjectPage() {
         </div>
 
         <div className="form-actions">
-          <button className="btn" type="submit" disabled={submitting}>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>
+            <FiPlus aria-hidden="true" />
             {submitting ? 'Creating...' : 'Create project'}
           </button>
           <Link className="btn btn-secondary" to="/projects">
+            <FiX aria-hidden="true" />
             Cancel
           </Link>
         </div>

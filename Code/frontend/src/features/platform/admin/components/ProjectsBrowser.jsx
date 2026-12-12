@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
 import EmptyState from '../../../../shared/components/common/EmptyState.jsx';
 import ErrorBanner from '../../../../shared/components/common/ErrorBanner.jsx';
@@ -128,11 +129,12 @@ export default function ProjectsBrowser() {
                   <td>{formatDate(project.createdAt)}</td>
                   <td>
                     <button
-                      className="btn btn-secondary btn-small"
+                      className="btn btn-secondary btn-sm"
                       type="button"
                       aria-pressed={selectedId === project.id}
                       onClick={() => setSelectedId(selectedId === project.id ? null : project.id)}
                     >
+                      {selectedId === project.id ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
                       {selectedId === project.id ? 'Hide' : 'View'}
                     </button>
                   </td>

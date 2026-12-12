@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiUsers } from 'react-icons/fi';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -43,7 +44,8 @@ export default function SuperAdminDashboard() {
     <div className="page-stack">
       <div className="page-header">
         <h1>Welcome, {firstName}</h1>
-        <Link className="btn" to="/admin/users">
+        <Link className="btn btn-primary" to="/admin/users">
+          <FiUsers aria-hidden="true" />
           Manage users
         </Link>
       </div>

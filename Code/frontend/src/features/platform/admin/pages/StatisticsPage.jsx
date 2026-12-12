@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiRefreshCw } from 'react-icons/fi';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
 import { ROLE_LABELS } from '../../../../shared/router/roleHome.js';
@@ -57,6 +58,7 @@ export default function StatisticsPage() {
         <div className="form-actions">
           {stats && <p className="muted form-meta">Updated {formatDateTime(stats.generatedAt)}</p>}
           <button className="btn btn-secondary" type="button" onClick={reload} disabled={loading}>
+            <FiRefreshCw aria-hidden="true" />
             {loading ? 'Loading...' : 'Refresh'}
           </button>
         </div>

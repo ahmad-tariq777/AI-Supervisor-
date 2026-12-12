@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiChevronLeft, FiChevronRight, FiPlus } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -42,7 +43,8 @@ export default function ProjectListPage() {
       <div className="page-header">
         <h1>{TITLES[user.role] ?? 'Projects'}</h1>
         {isStudent && (
-          <Link className="btn" to="/projects/new">
+          <Link className="btn btn-primary" to="/projects/new">
+            <FiPlus aria-hidden="true" />
             New project
           </Link>
         )}
@@ -90,6 +92,7 @@ export default function ProjectListPage() {
             onClick={() => setPage((current) => current - 1)}
             disabled={page <= 1 || loading}
           >
+            <FiChevronLeft aria-hidden="true" />
             Previous
           </button>
           <span className="muted">
@@ -102,6 +105,7 @@ export default function ProjectListPage() {
             disabled={page >= totalPages || loading}
           >
             Next
+            <FiChevronRight aria-hidden="true" />
           </button>
         </nav>
       )}

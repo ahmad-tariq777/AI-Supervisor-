@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiUserPlus } from 'react-icons/fi';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import { fieldErrorsFrom, messageForError } from '../../../../shared/api/errorMessages.js';
@@ -101,7 +102,8 @@ export default function RegisterPage() {
         {field('password', 'Password', 'password', 'new-password')}
         <p className="hint">At least 8 characters, with a letter and a number.</p>
         {field('confirmPassword', 'Confirm password', 'password', 'new-password')}
-        <button className="btn" type="submit" disabled={submitting}>
+        <button className="btn btn-primary" type="submit" disabled={submitting}>
+          <FiUserPlus aria-hidden="true" />
           {submitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiFolder } from 'react-icons/fi';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -34,6 +35,7 @@ export default function SupervisorDashboard() {
       <div className="page-header">
         <h1>Welcome, {firstName}</h1>
         <Link className="btn btn-secondary" to="/projects">
+          <FiFolder aria-hidden="true" />
           Assigned projects
         </Link>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { FiAlertTriangle, FiHelpCircle } from 'react-icons/fi';
 import ErrorBanner from './ErrorBanner.jsx';
 
 const FOCUSABLE =
@@ -67,7 +68,7 @@ export default function ConfirmDialog({
   return (
     <div className="dialog-backdrop" role="presentation" onMouseDown={handleBackdrop}>
       <form
-        className="dialog"
+        className={danger ? 'dialog dialog-danger' : 'dialog'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -75,7 +76,10 @@ export default function ConfirmDialog({
         onSubmit={handleSubmit}
         noValidate
       >
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId}>
+          {danger ? <FiAlertTriangle aria-hidden="true" /> : <FiHelpCircle aria-hidden="true" />}
+          {title}
+        </h2>
         <div className="dialog-body">{children}</div>
         <ErrorBanner message={error} />
         <div className="form-actions dialog-actions">
@@ -84,7 +88,7 @@ export default function ConfirmDialog({
           </button>
           <button
             type="submit"
-            className={danger ? 'btn btn-danger' : 'btn'}
+            className={danger ? 'btn btn-danger' : 'btn btn-primary'}
             disabled={busy || confirmDisabled}
           >
             {busy ? 'Working...' : confirmLabel}

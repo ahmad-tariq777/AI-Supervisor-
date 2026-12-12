@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiPlay, FiRefreshCw, FiSliders } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../../shared/context/AuthContext.jsx';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
@@ -55,6 +56,7 @@ export default function AiStatusPage() {
       <div className="page-header">
         <h1>AI service status</h1>
         <Link className="btn btn-secondary" to="/admin/ai-config">
+          <FiSliders aria-hidden="true" />
           {user.role === ROLES.SUB_ADMIN ? 'Edit configuration' : 'View configuration'}
         </Link>
       </div>
@@ -79,9 +81,11 @@ export default function AiStatusPage() {
             onClick={() => refresh(false)}
             disabled={loading}
           >
+            <FiRefreshCw aria-hidden="true" />
             {loading && !request.probe ? 'Checking...' : 'Refresh'}
           </button>
-          <button className="btn" type="button" onClick={() => refresh(true)} disabled={loading}>
+          <button className="btn btn-primary" type="button" onClick={() => refresh(true)} disabled={loading}>
+            <FiPlay aria-hidden="true" />
             {probing ? 'Testing...' : 'Run test generation'}
           </button>
         </div>

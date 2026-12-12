@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { FiChevronDown, FiChevronUp, FiUsers } from 'react-icons/fi';
 import { useSearchParams } from 'react-router-dom';
 import useApiResource from '../../../../shared/hooks/useApiResource.js';
 import { messageForError } from '../../../../shared/api/errorMessages.js';
@@ -63,7 +64,8 @@ export default function AuditLogPage() {
       {actorId && (
         <div className="notice-banner filter-banner" role="status">
           <span>Showing activity of {actorName ?? 'one account'} only.</span>
-          <button className="btn btn-secondary btn-small" type="button" onClick={clearActor}>
+          <button className="btn btn-secondary btn-sm" type="button" onClick={clearActor}>
+            <FiUsers aria-hidden="true" />
             Show everyone
           </button>
         </div>
@@ -182,11 +184,12 @@ export default function AuditLogPage() {
                       </td>
                       <td>
                         <button
-                          className="btn btn-quiet btn-small"
+                          className="btn btn-ghost btn-sm"
                           type="button"
                           aria-expanded={open}
                           onClick={() => setOpenId(open ? null : entry.id)}
                         >
+                          {open ? <FiChevronUp aria-hidden="true" /> : <FiChevronDown aria-hidden="true" />}
                           {open ? 'Hide' : 'Details'}
                         </button>
                       </td>
