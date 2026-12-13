@@ -4,7 +4,7 @@ The full backlog from the Agile Task Plan is in [backlog.csv](backlog.csv): ever
 
 ## Progress
 
-Sprints 0 to 5 are complete. Sprint 5 (Administration) is done: its 7 backend tasks (S5-01 to S5-07) and its 6 frontend tasks (S5-08 to S5-13) are all Done in [backlog.csv](backlog.csv). Sprint 6 (Idea discovery: conversation) is next.
+Sprints 0 to 5 are complete. Sprint 5 (Administration) is done: its 7 backend tasks (S5-01 to S5-07) and its 6 frontend tasks (S5-08 to S5-13) are all Done in [backlog.csv](backlog.csv). Sprint 6 (Idea discovery: conversation) is done: S6-01 to S6-10 are all Done. Sprint 7 (Idea discovery: research and ranking) is next.
 
 | Sprint | Tasks | Hours | Status |
 | --- | --- | --- | --- |
@@ -14,9 +14,10 @@ Sprints 0 to 5 are complete. Sprint 5 (Administration) is done: its 7 backend ta
 | 3 | 9 | 22 | Done |
 | 4 | 15 | 36 | Done |
 | 5 | 13 | 39 | Done |
-| 6 to 17 | 136 | 424 | Todo |
+| 6 | 10 | 31 | Done |
+| 7 to 17 | 126 | 393 | Todo |
 
-Total: 78 of 214 tasks done (196 of 620 estimated hours).
+Total: 88 of 214 tasks done (227 of 620 estimated hours).
 
 ## Set up a GitHub Project
 

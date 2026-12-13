@@ -122,5 +122,7 @@ def test_template_is_cached_after_first_load(prompts_dir):
 
 
 def test_default_loader_reads_from_the_modules_folder():
+    template = load_prompt("discovery", "discovery_chat", "v1")
+    assert template.version == "v1"
     with pytest.raises(PromptNotFoundError):
-        load_prompt("discovery", "discovery_chat", "v1")
+        load_prompt("discovery", "discovery_chat", "v99")

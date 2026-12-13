@@ -4,7 +4,7 @@ An AI-powered platform that guides student teams from project idea discovery, th
 
 ## Project status
 
-Sprints 0 to 5 are complete. Sprint 5 delivered the administration consoles: the Super Admin can manage users, Sub Admins, the audit trail and platform oversight, and the Sub Admin can manage AI settings, platform settings and view system status. Sprint 6 (Idea discovery: conversation) is next.
+Sprints 0 to 5 are complete. Sprint 5 delivered the administration consoles: the Super Admin can manage users, Sub Admins, the audit trail and platform oversight, and the Sub Admin can manage AI settings, platform settings and view system status. Sprint 6 (Idea discovery: conversation) is complete: a student with no idea answers the AI's questions in a chat, reviews and confirms the collected profile, and a student with an idea submits it directly. Sprint 7 (research and ranking) is next.
 
 | Sprint | Goal | Tasks | Hours | Status |
 | --- | --- | --- | --- | --- |
@@ -14,8 +14,9 @@ Sprints 0 to 5 are complete. Sprint 5 delivered the administration consoles: the
 | 3 | In-app notifications work and sensitive actions are logged | 9 | 22 | Done |
 | 4 | The backend can start an AI job, the Python service runs it on Ollama, and the result comes back validated | 15 | 36 | Done |
 | 5 | Super Admin and Sub Admin can manage users, AI settings and view system status | 13 | 39 | Done |
+| 6 | A student with no idea answers AI questions; a student with an idea submits it directly | 10 | 31 | Done |
 
-Done so far: 78 of 214 tasks (196 of 620 estimated hours). Per-task status is in [docs/backlog.csv](docs/backlog.csv).
+Done so far: 88 of 214 tasks (227 of 620 estimated hours). Per-task status is in [docs/backlog.csv](docs/backlog.csv).
 
 The platform is three applications in one repository:
 
@@ -275,6 +276,47 @@ Dashboards: the Supervisor dashboard (`/supervisor`) shows assigned projects and
 
 Shared pieces added: `ConfirmDialog` and `Pagination` in `src/shared/components/common/`, `useDebouncedValue()` in `src/shared/hooks/`, and number formatters in `src/shared/utils/format.js`. The Team administration page (`TeamAdminPage`) is not part of Sprint 5; the Oversight page already lists all teams read-only.
 
+### Idea discovery: conversation (Sprint 6, S6-01 to S6-10)
+
+Routes under `/api/v1/projects/:id/discovery`. They are for the project's Team Leader (the creator of an individual project); other roles and other students get 403 or 404.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /start` with `{ "path": "ai_discovery" \| "existing_idea" }` | The start choice (WF-03). Creates the discovery record. For `ai_discovery` the conversation opens with a fixed greeting and the first question, so it works even when the AI is down. Choosing the same path again changes nothing. The path can be switched until an idea is selected. 201 when created, 200 otherwise. |
+| `GET /profile` | The record: collected profile, skipped fields, `missingFields`, `missingRequired`, `readyForResearch`, `complete`, the stored conversation and `activeJobId`. 404 until a path is chosen. This endpoint is a proposed addition (module 1 notes, point 1). |
+| `POST /messages` with `{ "content": "..." }` | One student answer. It is stored, an AI job is started and the answer is 202 with `{ job, discovery }`. Poll `GET /ai-jobs/:id`; when the job succeeds, read `GET /profile` for the updated profile and the next question. Limited by the AI rate limiter. |
+
+How a turn works:
+
+1. The service checks the project is in Idea Discovery, the path is `ai_discovery`, the conversation is not full (80 messages) and no earlier answer is still being processed (409 otherwise).
+2. The answer is cleaned by the secret filter, stored, and a `discovery_chat` job is queued with only the last 10 messages, the missing fields and the profile. If the job cannot be created (for example AI is turned off) the answer is not kept and the error is returned.
+3. When the AI result arrives, the profile is merged and the rule check runs again. A result that belongs to an older turn is ignored.
+
+Rule check (`profileRules.js`, S6-05): the required fields are domain, target users, skills and budget; interests, region, resources and constraints are optional and can be skipped. Placeholder values such as `unknown`, `n/a` or `null` do not count as answers. `missingFields` lists required fields first, then optional ones. The AI phrases the next question, but the code decides whether it is acceptable: if the AI asks about a field that is already filled, returns an empty message, or wraps up too early, the stored question comes from `FIELD_QUESTIONS` instead. Profile values are merged, never dropped: scalar fields take the newest non-empty value, lists are combined without duplicates.
+
+Profile review (S6-08, FR-DIS-004) and idea submission (S6-06, FR-DIS-005) add three more endpoints, also for the Team Leader only:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `PUT /discovery/profile` with all eight profile fields and optional `confirm` | Replaces the profile with what the student edited (unlike chat answers, values can be removed). Text is cleaned the same way and secrets are redacted. Optional fields left empty are stored as skipped, so the AI does not ask about them again. With `confirm: true` the four required fields must be filled (400 with the field names otherwise) and `confirmedAt` is set. Changing a confirmed profile, by hand or through a later AI answer, clears the confirmation (FR-DIS-020). 409 on the existing-idea path, outside Idea Discovery, or while the AI is still answering. |
+| `POST /ideas` with `title`, `problemStatement`, `targetUsers`, `proposedSolution` | Saves the student's own idea (WF-05). It is stored in `ideas` with `source: student`, marked `isSelected`, and its id is written to `projects.selectedIdeaId`, which is how Module 2 receives it. A project has one student idea: submitting again updates it (200) instead of adding another (201 on first save). Any other selected idea is deselected. No questionnaire or earlier path choice is needed, and it works when the AI is off (UC-02 A3). The project stays in Idea Discovery; moving to the next stage belongs to Sprint 8. 409 outside Idea Discovery. Audited as `ideas.submit`. |
+| `GET /ideas` | The ideas of the project (oldest first) and `selectedIdeaId`. Ranking and AI ideas extend this in Sprint 7 (S7-09). |
+
+`idea.model.js` already holds all twelve idea fields of FR-DIS-016, `rank`, the six score slots and `references`, so Sprint 7 only fills them. A submitted idea uses the first four fields and leaves the rest empty.
+
+Frontend (`src/features/idea-discovery/`), student Team Leader only:
+
+| Route | Page |
+| --- | --- |
+| `/projects/:projectId/discovery` | Start choice: find an idea with AI, or continue with an existing idea. Linked from the project overview. |
+| `/projects/:projectId/discovery/chat` | Discovery chat (S6-07). Sends an answer, shows the AI job progress with `useAiJob`, then reloads the conversation. A page reload during a turn resumes polling. A side panel shows which required items are collected. If the AI is unavailable the page offers direct idea submission. |
+| `/projects/:projectId/discovery/profile` | Profile review and edit (S6-08) with save and confirm. |
+| `/projects/:projectId/discovery/idea` | Existing idea form (S6-09): title, problem, target users, proposed solution. Pre-filled when an idea was submitted before. |
+
+Pages become read-only once the project leaves the Idea Discovery stage.
+
+Tests: `tests/idea-discovery/` (`profileRules.test.js`, `discovery.test.js`, `discovery.http.test.js`, `ideaRules.test.js`, `ideas.test.js`, `profileReview.test.js`, `discoveryFlow.http.test.js`). The last file runs both paths end to end over HTTP: answer, review and confirm, and direct idea submission, including access control, validation, audit and the AI-off fallback.
+
 ## AI service
 
 ```bash
@@ -314,6 +356,19 @@ Check http://localhost:8000/health. It returns `ok` only when Ollama is reachabl
 | `app/core/prompt_loader.py` | Loads `app/modules/<module>/prompts/<name>_<version>.txt` (for example `discovery_chat_v1.txt`). Placeholders are written `{{name}}`; rendering fails on missing or unexpected values, and JSON braces in prompts are left alone. |
 | `app/core/output_validation.py` | `validate_output(raw, SchemaModel)` accepts only one JSON object that matches the task schema and raises `OutputValidationError` otherwise. `corrective_message()` gives the text for the single retry required by AIR-005. `output_schema(SchemaModel)` produces the JSON schema to send to Ollama. |
 | `app/api/health.py` | `GET /health`, described above. |
+
+### Discovery conversation (Sprint 6, S6-03)
+
+`POST /v1/discovery/chat` (task L1, service key required). The envelope context holds `conversation`, `missingFields`, `profile` and `project.mode`.
+
+| File | Purpose |
+| --- | --- |
+| `app/modules/discovery/prompts/discovery_chat_v1.txt` | Versioned prompt: role, profile fields, rules, output format, one example, and the quoted conversation. |
+| `app/modules/discovery/schemas.py` | The context accepted from the backend and the validated result: `message`, `askedField`, `profile` (the eight fields) and `skippedFields`. The same schema is sent to Ollama as constrained JSON output. |
+| `app/modules/discovery/service.py` | Builds the prompt, calls Ollama at the conversation temperature (0.6), validates the output, checks the conversation rules and retries once with a corrective message (AIR-005). |
+| `app/modules/discovery/router.py` | The endpoint. Errors: 400 `TASK_MISMATCH` or `PROMPT_NOT_FOUND`, 422 `CONTEXT_INVALID`, 502 `AI_OUTPUT_INVALID`, 503 `AI_MODEL_UNAVAILABLE`, 504 `AI_MODEL_TIMEOUT`. |
+
+Conversation rules checked before a result is accepted: the question must be about a field that is still missing after the latest answer, it must contain a question, `none` is used only when nothing is missing, and only missing optional fields can be skipped.
 
 Run the tests:
 

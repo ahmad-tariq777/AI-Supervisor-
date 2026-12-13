@@ -3,7 +3,10 @@ import AppLayout from '../components/layout/AppLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import { roleHome } from './roleHome.js';
+import { ideaDiscoveryProtectedRoutes } from '../../features/idea-discovery/routes.jsx';
 import { platformProtectedRoutes, platformRoutes } from '../../features/platform/routes.jsx';
+
+const protectedRoutes = [...platformProtectedRoutes, ...ideaDiscoveryProtectedRoutes];
 
 function NotFoundPage() {
   return (
@@ -29,7 +32,7 @@ export default function AppRouter() {
         {platformRoutes.map((route) => (
           <Route key={route.path} path={route.path} element={route.element} />
         ))}
-        {platformProtectedRoutes.map((route) => (
+        {protectedRoutes.map((route) => (
           <Route key={route.path} element={<ProtectedRoute roles={route.roles} />}>
             <Route path={route.path} element={route.element} />
           </Route>

@@ -1,5 +1,5 @@
 export const STAGES = Object.freeze([
-  { key: 'Idea Discovery', path: null },
+  { key: 'Idea Discovery', path: '/projects/:projectId/discovery' },
   { key: 'Analysis and Planning', path: null },
   { key: 'Execution', path: null },
   { key: 'Completion Review', path: null },

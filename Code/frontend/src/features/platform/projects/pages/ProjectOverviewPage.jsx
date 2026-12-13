@@ -29,6 +29,7 @@ export default function ProjectOverviewPage() {
   if (!project) return null;
 
   const role = accessLabel(project.access);
+  const isLeader = project.access?.projectRole === 'team_leader';
 
   return (
     <div className="page-stack">
@@ -45,6 +46,11 @@ export default function ProjectOverviewPage() {
       <section className="card" aria-labelledby="progress-heading">
         <h2 id="progress-heading">Lifecycle</h2>
         <StageTracker stage={project.stage} />
+        {isLeader && project.stage === 'Idea Discovery' && (
+          <Link className="btn btn-primary" to={`/projects/${project.id}/discovery`}>
+            Continue idea discovery
+          </Link>
+        )}
       </section>
 
       <section className="card" aria-labelledby="details-heading">
@@ -86,7 +92,7 @@ export default function ProjectOverviewPage() {
             const label = state === 'current' ? 'Current' : state === 'done' ? 'Done' : 'Upcoming';
             return (
               <li key={item.key}>
-                {item.path ? (
+                {item.path && isLeader ? (
                   <Link to={item.path.replace(':projectId', project.id)}>{item.key}</Link>
                 ) : (
                   <span>{item.key}</span>

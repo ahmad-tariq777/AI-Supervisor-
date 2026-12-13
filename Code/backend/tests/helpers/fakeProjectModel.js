@@ -33,6 +33,14 @@ export function createFakeProjectModel() {
       return projects.find((project) => project._id === id) ?? null;
     },
 
+    async findOneAndUpdate(filter, update) {
+      const project = projects.find((item) => matchFilter(item, filter));
+      if (!project) return null;
+      for (const [key, value] of Object.entries(update.$set ?? {})) project[key] = value;
+      project.updatedAt = new Date();
+      return project;
+    },
+
     find(filter = {}) {
       return createQuery(projects.filter((project) => matchFilter(project, filter)));
     },

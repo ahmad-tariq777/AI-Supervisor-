@@ -77,16 +77,16 @@ S5-10,5,"Super Admin and Sub Admin can manage users, AI settings and view system
 S5-11,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,AuditLogPage and RoleChangeHistoryPage,FE,3,Should,Done
 S5-12,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"OversightPage, ProjectAdminPage, StatisticsPage",FE,4,Should,Done
 S5-13,5,"Super Admin and Sub Admin can manage users, AI settings and view system status.",Module 0,"Supervisor, Sub Admin and Super Admin dashboards",FE,3,Must,Done
-S6-01,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,discoveryProfiles model,BE,2,Must,Todo
-S6-02,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Start-project choice: need ideas or have an idea,BE,3,Must,Todo
-S6-03,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,L1 discovery conversation prompt and output schema,AI,4,Must,Todo
-S6-04,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,"Discovery endpoint: answer in, next question and updated profile out",BE,4,Must,Todo
-S6-05,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,"Rule check for missing profile fields (domain, users, skills, budget)",BE,3,Must,Todo
-S6-06,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Submit an existing idea endpoint,BE,3,Must,Todo
-S6-07,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Discovery chat page,FE,4,Must,Todo
-S6-08,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Profile summary review and edit,FE,3,Should,Todo
-S6-09,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Existing idea form page,FE,2,Must,Todo
-S6-10,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Tests for the discovery flow,BE,3,Should,Todo
+S6-01,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,discoveryProfiles model,BE,2,Must,Done
+S6-02,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Start-project choice: need ideas or have an idea,BE,3,Must,Done
+S6-03,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,L1 discovery conversation prompt and output schema,AI,4,Must,Done
+S6-04,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,"Discovery endpoint: answer in, next question and updated profile out",BE,4,Must,Done
+S6-05,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,"Rule check for missing profile fields (domain, users, skills, budget)",BE,3,Must,Done
+S6-06,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Submit an existing idea endpoint,BE,3,Must,Done
+S6-07,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Discovery chat page,FE,4,Must,Done
+S6-08,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Profile summary review and edit,FE,3,Should,Done
+S6-09,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Existing idea form page,FE,2,Must,Done
+S6-10,6,a student with no idea answers AI questions; a student with an idea submits it directly.,Module 1,Tests for the discovery flow,BE,3,Should,Done
 S7-01,7,the AI researches with sources and shows ranked project ideas the student can select.,Module 1,Choose vector store (Chroma or FAISS) and embedding model; note the decision,AI,2,Must,Todo
 S7-02,7,the AI researches with sources and shows ranked project ideas the student can select.,Module 1,Ingest knowledge sources into the vector store,AI,4,Must,Todo
 S7-03,7,the AI researches with sources and shows ranked project ideas the student can select.,Module 1,RAG retrieval function that returns source IDs,AI,4,Must,Todo

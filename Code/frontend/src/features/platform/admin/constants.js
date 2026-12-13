@@ -50,6 +50,7 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   'users.status_change': 'Account status changed',
   'users.role_change': 'Role changed',
   'projects.create': 'Project created',
+  'ideas.submit': 'Idea submitted',
   'admin.ai_config_update': 'AI configuration updated',
   'admin.settings_update': 'Platform settings updated',
   'certificates.reissue': 'Certificate re-issued',

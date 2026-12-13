@@ -7,18 +7,22 @@ import { createFakeNotificationModel } from './fakeNotificationModel.js';
 import { createFakeAuditModel } from './fakeAuditModel.js';
 import { createFakeAiJobModel } from './fakeAiJobModel.js';
 import { createFakeAiInteractionLogModel } from './fakeAiInteractionLogModel.js';
+import { createFakeDiscoveryProfileModel } from './fakeDiscoveryProfileModel.js';
+import { createFakeIdeaModel } from './fakeIdeaModel.js';
 import { createFakeSingletonModel } from './fakeSingletonModel.js';
 
 const PATCHED = {
   User: ['findById', 'findByIdAndUpdate', 'updateOne', 'find', 'countDocuments', 'findOneAndUpdate'],
-  Project: ['create', 'findById', 'find', 'countDocuments'],
+  Project: ['create', 'findById', 'find', 'countDocuments', 'findOneAndUpdate'],
   Team: ['find', 'findOne', 'countDocuments'],
   Notification: ['create', 'insertMany', 'find', 'findOne', 'countDocuments', 'updateOne', 'updateMany'],
   AuditLog: ['create', 'find', 'countDocuments'],
   AiJob: ['create', 'findById', 'find', 'findOneAndUpdate', 'countDocuments'],
   AiInteractionLog: ['create', 'find', 'countDocuments'],
   AiConfiguration: ['findOne', 'findOneAndUpdate'],
-  SystemSettings: ['findOne', 'findOneAndUpdate']
+  SystemSettings: ['findOne', 'findOneAndUpdate'],
+  DiscoveryProfile: ['create', 'findOne', 'findOneAndUpdate'],
+  Idea: ['findOne', 'find', 'findOneAndUpdate', 'updateMany']
 };
 
 export async function startHarness() {
@@ -32,6 +36,8 @@ export async function startHarness() {
   const { AiInteractionLog } = await import('../../src/modules/aiGateway/aiInteractionLog.model.js');
   const { AiConfiguration } = await import('../../src/modules/admin/aiConfiguration.model.js');
   const { SystemSettings } = await import('../../src/modules/admin/systemSettings.model.js');
+  const { DiscoveryProfile } = await import('../../src/modules/discovery/discoveryProfile.model.js');
+  const { Idea } = await import('../../src/modules/discovery/idea.model.js');
   const { tokenService } = await import('../../src/modules/auth/token.service.js');
 
   const userModel = createFakeUserModel();
@@ -43,6 +49,8 @@ export async function startHarness() {
   const aiInteractionLogModel = createFakeAiInteractionLogModel();
   const aiConfigModel = createFakeSingletonModel();
   const settingsModel = createFakeSingletonModel();
+  const discoveryModel = createFakeDiscoveryProfileModel();
+  const ideaModel = createFakeIdeaModel();
 
   const targets = [
     [User, userModel, PATCHED.User],
@@ -53,7 +61,9 @@ export async function startHarness() {
     [AiJob, aiJobModel, PATCHED.AiJob],
     [AiInteractionLog, aiInteractionLogModel, PATCHED.AiInteractionLog],
     [AiConfiguration, aiConfigModel, PATCHED.AiConfiguration],
-    [SystemSettings, settingsModel, PATCHED.SystemSettings]
+    [SystemSettings, settingsModel, PATCHED.SystemSettings],
+    [DiscoveryProfile, discoveryModel, PATCHED.DiscoveryProfile],
+    [Idea, ideaModel, PATCHED.Idea]
   ];
   for (const [model, fake, methods] of targets) {
     for (const method of methods) {
@@ -119,6 +129,8 @@ export async function startHarness() {
     aiInteractionLogModel,
     aiConfigModel,
     settingsModel,
+    discoveryModel,
+    ideaModel,
     addUser,
     request,
     waitForAudit,

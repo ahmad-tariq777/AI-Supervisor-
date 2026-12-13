@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.health import router as health_router
 from app.config import get_settings
+from app.modules.discovery.router import router as discovery_router
 from app.core.logging import configure_logging, get_logger, log_event, request_id_var
 
 settings = get_settings()
@@ -74,3 +75,4 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 
 app.include_router(health_router)
+app.include_router(discovery_router)
